@@ -1,13 +1,15 @@
 # opencode-prompt-enhancer
 
-An OpenCode Desktop plugin that adds **增强** / **撤销** pills above the composer.
+English | [Chinese](README.zh-CN.md)
 
-- **增强** reads the prompt, asks the model selected in the conversation to rewrite it into a
+An OpenCode Desktop plugin that adds **Enhance** / **Undo** pills above the composer.
+
+- **Enhance** reads the prompt, asks the model selected in the conversation to rewrite it into a
   structured prompt (goal, context, requirements, output format, constraints, acceptance
   criteria), and puts the result back into the composer for editing.
-- **撤销** steps back through the versions of that session. Manual edits are snapshotted
+- **Undo** steps back through the versions of that session. Manual edits are snapshotted
   before each enhance/undo, so they are not lost.
-- Clicking **增强** again refines the current (possibly edited) version.
+- Clicking **Enhance** again refines the current (possibly edited) version.
 
 The pill is the official `ComposerPill` extension point. It sits in the row above the
 composer, beside the app's background-work and todo pills.
@@ -80,7 +82,7 @@ Config changes and `vite build --watch` reload the plugin live. The desktop app 
 | --- | --- | --- |
 | `model` | `null` | Fixed enhancement model `{ providerID, id, variant? }`; null uses the composer's model |
 | `fallbackModel` | `null` | Retried once when the selected model cannot run a plain text generation |
-| `sections` | 目标 / 背景与假设 / 要求 / 输出格式 / 约束 / 验收标准 | Section headings for the rewritten prompt |
+| `sections` | Goal / Context and assumptions / Requirements / Output format / Constraints / Acceptance criteria | Section headings for the rewritten prompt. With a Chinese UI the built-in defaults use their Chinese equivalents |
 | `minWords` / `maxWords` | `150` / `600` | Length guidance written into the meta prompt |
 | `maxInputChars` | `12000` | Refuse longer inputs before any model call |
 | `timeoutMs` | `45000` | Abort the RPC and show a timeout toast |
@@ -93,7 +95,7 @@ Config changes and `vite build --watch` reload the plugin live. The desktop app 
 
 ## Session context
 
-A prompt like "请执行P1" only means something together with the earlier turns. On every
+A prompt like "run step P1" only means something together with the earlier turns. On every
 enhance the server part reads the session's own context
 (`ctx.session.context({ sessionID })`, the messages the model itself would see), keeps the
 newest `contextMessages` user/assistant text turns within `contextChars`, and passes them to
@@ -101,10 +103,11 @@ the model as a `<conversation>` block ahead of `<original>`.
 
 What the meta prompt then requires:
 
-- Resolve 它 / 这个 / 上面那个 / 刚才的方案, and identifiers such as `P0`, `P1`, `步骤 2` or `方案 B`.
+- Resolve references such as "it", "this", "that one", "the plan above", and identifiers such
+  as `P0`, `P1`, `Step 2` or `Option B`.
 - Keep every identifier exactly as written — never renumber, rename, reorder or drop one.
-- When an identifier is defined earlier, keep it and add its meaning on first use, e.g.
-  `执行 P1（P1 = 把旧接口迁移到 v2）`.
+- When an identifier is defined earlier, keep it and add its meaning on first use, for example
+  `Run P1 (P1 = migrate the old API to v2)`.
 - Respect progress: do not propose work the conversation shows as done.
 - If a reference is still undefined, keep it verbatim and list it under assumptions rather
   than inventing a meaning.
@@ -132,7 +135,7 @@ The RPC can be exercised without the UI:
 
 ```bash
 node test-rpc.mjs                       # no session: no conversation block
-node test-rpc.mjs <sessionID> "请执行P1"  # reads that session's earlier turns
+node test-rpc.mjs <sessionID> "Run P1"  # reads that session's earlier turns
 ```
 
 It discovers the running service, calls `prompt-enhancer.enhance`, prints the result and
@@ -145,7 +148,7 @@ npm test
 ```
 
 Covers turn extraction (user/assistant text only, newest turns, per-turn shortening), budget
-limits, graceful failure when the session cannot be read, and that `请执行P1` keeps `P1`
+limits, graceful failure when the session cannot be read, and that `Run P1` keeps `P1`
 verbatim while the conversation that defines it is passed to the model.
 
 ## Known limits
